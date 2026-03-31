@@ -1,0 +1,70 @@
+spring:
+  application:
+    name: midas-core
+
+  # ── H2 In-Memory Database ──────────────────────────────────────────────────
+  datasource:
+    url: jdbc:h2:mem:midasdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+      settings:
+        web-allow-others: false
+
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+  # ── Apache Kafka ───────────────────────────────────────────────────────────
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: midas-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "com.jpmc.midas.dto"
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+
+# ── Application Topics ─────────────────────────────────────────────────────
+midas:
+  kafka:
+    topics:
+      transaction: midas.transaction
+      alert: midas.alert
+
+# ── Actuator ───────────────────────────────────────────────────────────────
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: Midas Core
+    description: JPMC Advanced Software Engineering Forage – transaction processing service
+    version: 1.0.0
+
+# ── Logging ────────────────────────────────────────────────────────────────
+logging:
+  level:
+    com.jpmc.midas: DEBUG
+    org.apache.kafka: WARN
+    org.springframework.kafka: INFO
